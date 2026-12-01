@@ -17,6 +17,68 @@ const points=[
  {lat:-34.6037,lng:-58.3816,name:'日本語 & #?'}
 ];
 
+test('built-in references preserve all built-in labels and URLs',()=>{
+ const options=Object.freeze({providers:Object.freeze(ids.map(id=>Object.freeze({id})))});
+ assert.deepEqual(new Chooser(options).getLinks(p),new Chooser({providers:ids}).getLinks(p));
+ assert.deepEqual(new Chooser({providers:[{id:'google',devices:undefined}]}).getLinks(p),new Chooser({providers:['google']}).getLinks(p));
+});
+
+test('built-in device overrides work independently on each device',()=>{
+ for(const [navigator,expected] of [[{userAgent:'iPhone'},'ios'],[{userAgent:'Android'},'android'],[{},'desktop'],[{platform:'MacIntel',maxTouchPoints:5},'ios']]){
+  const context={URL,navigator};runInNewContext(source,context);
+  const configured=['ios','android','desktop'].map(device=>({id:'google',devices:[device]}));
+  const links=new context.MapLinkChooser({providers:configured}).getLinks(p);
+  assert.equal(links.length,1);
+  assert.equal(links[0].url,new Chooser({providers:['google']}).getLinks(p)[0].url);
+  const chooser=new context.MapLinkChooser({providers:[{id:'apple',devices:[expected]}]});
+  assert.equal(chooser.getLinks(p).length,1);
+  assert.equal(new context.MapLinkChooser({providers:[{id:'apple',devices:['ios','android','desktop'].filter(device=>device!==expected)}]}).getLinks(p).length,0);
+ }
+});
+
+test('mixed configurations preserve order, duplicates and custom provider semantics',()=>{
+ const custom={id:'not-a-built-in',label:42,devices:['ios'],url:()=> 'http://example.com/'};
+ const links=new Chooser({providers:[{id:'osm'},'google',{id:'google'},custom],autoDetectDevice:false}).getLinks(p);
+ assert.deepEqual(links.map(link=>link.label),['OpenStreetMap','Google Maps','Google Maps','42']);
+ assert.equal(links[1].url,links[2].url);assert.equal(links[3].url,'http://example.com/');
+});
+
+test('empty device overrides filter out built-ins unless detection is disabled',()=>{
+ const providers=[{id:'google',devices:[]}];
+ assert.deepEqual(new Chooser({providers}).getLinks(p),[]);
+ assert.equal(new Chooser({providers,autoDetectDevice:false}).getLinks(p).length,1);
+});
+
+test('invalid new configurations fail at link generation even with filtering disabled',()=>{
+ for(const reference of [{id:'unknown'},{id:'__proto__'},{id:'toString'},{id:null},{id:1},{id:'google',label:'Override'},{id:'google',url:'https://example.com/'},{id:'google',extra:true}]){
+  const chooser=new Chooser({providers:[reference]});
+  assert.throws(()=>chooser.getLinks(p),{name:'TypeError',message:'Invalid built-in provider configuration'});
+ }
+ for(const devices of [null,'ios',{},[null],['unknown'],['IOS'],Array(1)]){
+  for(const autoDetectDevice of [true,false]){
+   const chooser=new Chooser({providers:[{id:'google',devices}],autoDetectDevice});
+   assert.throws(()=>chooser.getLinks(p),{name:'TypeError',message:'Invalid provider devices'});
+  }
+ }
+});
+
+test('overrides do not mutate shared built-ins or freeze caller settings',()=>{
+ const reference=Object.freeze({id:'google',devices:Object.freeze([])});
+ assert.deepEqual(new Chooser({providers:[reference]}).getLinks(p),[]);
+ assert.equal(new Chooser({providers:['google']}).getLinks(p).length,1);
+ const mutable={id:'google',devices:[]};const chooser=new Chooser({providers:[mutable]});
+ assert.equal(chooser.getLinks(p).length,0);
+ mutable.devices.push('ios','android','desktop');assert.equal(chooser.getLinks(p).length,1);
+ chooser.options.providers=['apple'];assert.equal(chooser.getLinks(p)[0].label,'Apple Maps');
+});
+
+test('legacy filtered URL functions are not invoked and exceptions still propagate',()=>{
+ let calls=0;const failure=new Error('Custom error');
+ const provider={label:'Custom',devices:[],url:()=>{calls++;throw failure;}};
+ assert.deepEqual(new Chooser({providers:[provider]}).getLinks(p),[]);assert.equal(calls,0);
+ assert.throws(()=>new Chooser({providers:[provider],autoDetectDevice:false}).getLinks(p),error=>error===failure);
+});
+
 for(const point of points){
  test(`built-in coordinate serialization ${point.lat},${point.lng}`,()=>{
   const links=new Chooser({providers:ids}).getLinks(point);

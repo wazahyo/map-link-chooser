@@ -41,8 +41,8 @@ NAVITIMEは負座標で東京駅へ戻り、地理院地図は固定ズーム17�
 
 ## Demo / tests
 
-examples/index.html をブラウザで開く。Node.js 18 以上で npm test を実行（Nodeテスト14件）。
-画面の回帰検証は tests/browser.html を開き「自動DOM検証を実行」。追加パッケージ不要で18項目を確認する。npm testとは別実行。
+examples/index.html をブラウザで開く。Node.js 18 以上で npm test を実行（Nodeテスト21件）。
+画面の回帰検証は tests/browser.html を開き「自動DOM検証を実行」。追加パッケージ不要で21項目を確認する。npm testとは別実行。
 Issue #1時点のCodexブラウザーでは1280×720・375×667の両方で11件成功し、既存デモの開閉・Esc・キャンセル・枠外・フォーカス復帰・外部リンク選択も確認済み。
 
 MIT License.
@@ -61,3 +61,25 @@ MIT License.
 公開・配布・デプロイの手順は未整備。DBやサーバーAPIは存在しない。
 
 Issue #3では長い名称・タイトル・リンクラベルを折り返すようCSSを補い、複数インスタンス・連続開閉などの追加試験を実施した。Codexブラウザーで18項目が1280×720・375×667・320×480・640×360の全条件で成功。実機・実タッチ・規格準拠の保証ではない。詳細は [Issue #3の検証記録](docs/specs/3/test-plan.md) を参照。
+
+## 組み込みプロバイダーの端末条件
+
+```js
+const chooser = new MapLinkChooser({
+  providers: [
+    'google',
+    {id: 'apple', devices: ['ios']},
+    {label: '独自地図', url: point => 'https://example.com/?lat=' + point.lat + '&lng=' + point.lng}
+  ]
+});
+```
+
+配列の順序と重複を維持する。削除は配列から外す。`{id:'apple'}` は組み込みURL・表示名・端末条件を使い、devices省略/undefinedは既存条件を継承する。現在の組み込みに端末制限はない。`devices:[]` は非表示。`autoDetectDevice:false` は端末フィルターを無効化する。
+
+新形式で指定できるのはidとdevices。表示名・URLの変更は従来の独自プロバイダーを使う。urlが関数ならidが付いていても従来形式として扱う。既存のID文字列・独自オブジェクト・HTTP(S)許可は変わらない。設定変更は次のgetLinks()/open()へ反映され、表示中の一覧は自動更新しない。
+
+新形式の不明ID、不正なidや余分な列挙可能キーは `TypeError('Invalid built-in provider configuration')`。devicesがnull・非配列、またはios/android/desktop以外や欠落要素を含む場合は `TypeError('Invalid provider devices')`。例: `{id:'unknown'}`、`{id:'apple',label:'変更'}`、`{id:'apple',devices:'ios'}` は不正。
+
+これらはコンストラクターではなくgetLinks()/open()のリンク生成時に発生する。端末フィルター無効でも新形式の設定検証は行う。部分的に黙って除外しない。HTTP(S)許可はサイトの信頼性や外部リダイレクトの安全を保証しない。
+
+Issue #4ではNode21件、Codexブラウザー21項目が1280×720・375×667で成功。端末判定はNodeで模擬確認しており、実機・アプリ起動の保証ではない。詳細は [Issue #4確認結果](docs/specs/4/test-plan.md)。

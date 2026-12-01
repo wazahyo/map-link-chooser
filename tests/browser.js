@@ -103,6 +103,19 @@ runButton.addEventListener('click',async()=>{
     assert(!dialog.querySelector('img,script'),'No injected elements');
    });
   });
+  await check('組み込み参照と端末条件がgetLinksと画面で一致する',()=>withDialog({providers:[{id:'google',devices:[]},{id:'apple'},'osm',{label:'Custom',url:()=> 'https://example.com/'}]},points.nagoya,async(chooser,dialog)=>{
+   const actual=[...dialog.querySelectorAll('a')].map(link=>({label:link.textContent,url:link.href}));
+   assert(JSON.stringify(actual)===JSON.stringify(chooser.getLinks(points.nagoya)),'UI must match resolved links');
+   assert(actual.map(link=>link.label).join('|')==='Apple Maps|OpenStreetMap|Custom','Mixed configuration order and filtering');
+  }));
+  await check('組み込みの空条件も端末判定無効なら表示する',()=>withDialog({providers:[{id:'google',devices:[]},{id:'google'}],autoDetectDevice:false},points.nagoya,async(chooser,dialog)=>{
+   assert(dialog.querySelectorAll('a').length===2,'Disabled filtering preserves duplicate references');
+  }));
+  await check('新形式の設定エラーは既存dialogを維持する',()=>withDialog({},points.nagoya,async(chooser,dialog)=>{
+   chooser.options.providers=[{id:'google',devices:['unknown']}];
+   let failed=false;try{chooser.open(points.nagoya);}catch(error){failed=error instanceof TypeError&&error.message==='Invalid provider devices';}
+   assert(failed&&chooser.dialog===dialog&&dialog.open,'Configuration failure preserves the current dialog');
+  }));
   await check('全6種の明示指定',()=>withDialog({providers:allProviders},points.nagoya,async(chooser,dialog)=>{
    assert(dialog.querySelectorAll('a').length===6,'All explicit providers remain available');
   }));
@@ -228,6 +241,7 @@ openButton.addEventListener('click',()=>{
  if(scenario==='english')options.locale='en';
  if(scenario==='empty')options.providers=[];
  if(scenario==='all')options.providers=allProviders;
+ if(scenario==='devices')options.providers=[{id:'apple',devices:['ios']},'google'];
  if(scenario==='custom')options.title='地図を選択 — カスタム';
  const root=document.documentElement;
  root.style.removeProperty('--mlc-max-width');root.style.removeProperty('--mlc-border-radius');
