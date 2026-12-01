@@ -56,3 +56,23 @@ requirements.md作成時にNode v24.18.1 / npm 11.16.0でnpm testが21件成功�
 - ロールバックはCI・ランナー・開発依存・対応文書を一組で差し戻す。製品データの移行なし。ランナーから生成物や資格情報を配布物へ含めない。
 
 参考: [Playwright Library](https://playwright.dev/docs/library)、[Playwright CI](https://playwright.dev/docs/ci)、[GitHub Actions](https://docs.github.com/en/actions/get-started/quickstart)、[setup-node](https://github.com/actions/setup-node)。
+
+## 実装・確認結果（2026-12-02）
+
+- npm ci: 成功、監査0件。npx playwright install chromium: 成功。
+- npm test: Node v24.18.1 / npm 11.16.0で23件成功、失敗・スキップ0。
+- npx --yes --package=node@18 node --test tests/links.test.js tests/browser-runner.test.js: Node18でも23件成功。
+- npm run test:browser:runner: 4件成功。意図的な製品検証失敗、再実行成功、古い結果を消した未完了タイムアウト、ページ例外、子プロセス終了コード1を確認。
+- npm run test:browser: Chromium159で1280×720・375×667の各21項目成功。
+- Codex in-app browser / Windows Chrome158 / 639×774: 自動DOM21項目成功。実TabでGoogle→Apple、逆TabでGoogleへ復帰、Esc終了、再open・キャンセル終了、元ボタンへのフォーカス復帰を確認。
+- CI正常: [run 46771674377](https://github.com/wazahyo/map-link-chooser/actions/runs/46771674377)、コミット530b1ceでNode18/24とブラウザージョブがすべて成功。
+- CI失敗検知: [run 46771767586](https://github.com/wazahyo/map-link-chooser/actions/runs/46771767586)、一時コミットf24ead4の意図的なテスト例外をNode18/24ジョブがfailureとして検知。検証専用ファイルはe43414bで差し戻し、提出差分には存在しない。
+- npm pack --dry-run --json: 配布対象はLICENSE、README.md、本体JS/CSS、package.jsonの5件。bundledは空、ランナー・テスト・開発依存本体は含まれない。
+- git diff --check: 成功。基準コミットから本体JS/CSS、既存Node/DOM試験、デモ、LICENSEに差分なし。
+- ローカルリンク存在・Markdown末尾空白も確認する。CIの最終コミット結果は後続の追記とPRチェックを参照。
+
+T-01～T-07/T-13は既存契約・依存・差分、T-08～T-10は判定単体/実ブラウザー統合、T-11はCIの正常/失敗、T-12はcontents:read・Secrets不要の設定、T-14はDBなし、T-15はCodex操作で確認。T-16の外部地図再表示・実機は採用範囲外で未実施。forkの実行承認・Actionsログ保存期間はホスティング設定依存で未確認。lint/buildは未定義のため未実施。新規ツールを導入したが実行時依存はゼロ。
+
+ローカル配信の初回起動はPowerShellの引用解釈で失敗したため、node.exeによる起動に修正して確認した。失敗時に生成された一時ファイルは削除済み。検証用の外部公開・デプロイ・DB操作は行っていない。
+
+差し戻し後の [run 46771848185](https://github.com/wazahyo/map-link-chooser/actions/runs/46771848185) はe43414bで全3ジョブ成功。意図的失敗は提出差分から除去済み。Markdownリンク・末尾空白確認も成功。

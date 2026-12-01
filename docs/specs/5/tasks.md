@@ -89,3 +89,9 @@
 - ロールバックはCI・ランナー・開発依存・対応文書を一組で差し戻す。製品データの移行なし。ランナーから生成物や資格情報を配布物へ含めない。
 
 参考: [Playwright Library](https://playwright.dev/docs/library)、[Playwright CI](https://playwright.dev/docs/ci)、[GitHub Actions](https://docs.github.com/en/actions/get-started/quickstart)、[setup-node](https://github.com/actions/setup-node)。
+
+## 進捗
+
+T1～T4・T6を実装し、ローカル自動検証と最初のCI正常、意図的失敗の検知を確認。T5は既存製品テストで今回の要件を確認できるため追加不要として省略。T7の最終コミットCI確認とT8の完了記録を進める。具体コマンドは採用契約とtest-plan.md末尾に記録した。初稿にある未存在・未着手の表記は初稿時点の記録。
+
+T7/T8完了: 差し戻し後e43414bのCI全ジョブ成功、Node18/24・通常幅/狭幅・Codex手動確認、配布物と文書を確認。最終の文書記録コミットについてもPRチェックを確認する。実装・検証タスクは完了し、PRのマージとIssueクローズは実施していない。
