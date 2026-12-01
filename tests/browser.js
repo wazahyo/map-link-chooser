@@ -118,6 +118,82 @@ runButton.addEventListener('click',async()=>{
    chooser.close();
    assert(document.querySelectorAll('dialog').length===0,'Repeated close must be harmless');
   }));
+  await check('再open後も元ボタンへ復帰し、旧イベントが新しい表示を壊さない',()=>withDialog({},points.nagoya,async(chooser)=>{
+   for(let i=0;i<20;i++)chooser.open(points.sydney);
+   await nextFrame();
+   const dialog=chooser.dialog;
+   assert(dialog.open&&document.activeElement===dialog.querySelector('a'),'Latest dialog retains focus');
+   assert(document.querySelectorAll('dialog').length===1,'Only the latest dialog remains');
+   await afterClose(dialog,()=>chooser.close());
+   assert(document.activeElement===runButton,'Original trigger receives focus after repeated open');
+  }));
+  await check('複数インスタンスを独立して開き、前面終了後に背面へ戻る',()=>withDialog({},points.nagoya,async(first,back)=>{
+   const second=new MapLinkChooser();
+   const origin=back.querySelector('a');
+   try{
+    second.open(points.sydney);
+    const front=second.dialog;
+    assert(back.open&&front.open&&first.dialog===back,'Opening a second instance preserves the first');
+    await afterClose(front,()=>second.close());
+    assert(first.dialog===back&&back.isConnected&&back.open,'Closing one preserves the other');
+    assert(document.activeElement===origin,'Return to the previous modal');
+   }finally{if(second.dialog?.open)await afterClose(second.dialog,()=>second.close());}
+  }));
+  await check('背面インスタンスを閉じても前面のフォーカスを奪わない',()=>withDialog({},points.nagoya,async(first,back)=>{
+   const second=new MapLinkChooser();
+   try{
+    second.open(points.sydney);
+    const front=second.dialog;
+    await afterClose(back,()=>first.close());
+    assert(second.dialog===front&&front.open,'Front instance stays open');
+    assert(front.contains(document.activeElement),'Front instance keeps focus');
+   }finally{if(second.dialog?.open)await afterClose(second.dialog,()=>second.close());}
+  }));
+  await check('復帰元が削除・無効化されても終了処理が残らない',async()=>{
+   for(const mode of ['removed','disabled']){
+    const trigger=document.createElement('button');trigger.textContent='Temporary trigger';document.body.append(trigger);trigger.focus();
+    const chooser=new MapLinkChooser();
+    try{
+     chooser.open(points.nagoya);const dialog=chooser.dialog;
+     if(mode==='removed')trigger.remove();else trigger.disabled=true;
+     await afterClose(dialog,()=>chooser.close());
+     assert(!dialog.isConnected&&chooser.dialog===null,'Cleanup is independent of trigger availability');
+    }finally{if(chooser.dialog?.open)await afterClose(chooser.dialog,()=>chooser.close());trigger.remove();}
+   }
+  });
+  await check('長い名称・タイトル・ラベルを省略せず折り返す',async()=>{
+   for(const length of [1,100,1000,10000])for(const character of ['長','W']){
+    const text=character.repeat(length);
+    await withDialog({title:text,providers:[{label:text,url:()=> 'https://example.com/'}]},{...points.nagoya,name:text},async(chooser,dialog)=>{
+     assert(dialog.querySelector('h2').textContent===text&&dialog.querySelector('.mlc-name').textContent===text&&dialog.querySelector('a').textContent===text,'Text must not be truncated');
+     assert(dialog.scrollWidth<=dialog.clientWidth,'Long strings must not cause horizontal overflow');
+     dialog.querySelector('button').scrollIntoView();
+     const button=dialog.querySelector('button').getBoundingClientRect(),box=dialog.getBoundingClientRect();
+     assert(button.top>=box.top&&button.bottom<=box.bottom,'Cancel must be reachable by scrolling');
+    });
+   }
+  });
+  await check('多数リンクでも最後のリンクとキャンセルに到達できる',()=>withDialog({providers:Array.from({length:100},(_,i)=>({label:'Map '+i,url:()=> 'https://example.com/'}))},points.nagoya,async(chooser,dialog)=>{
+   const links=dialog.querySelectorAll('a');assert(links.length===100,'No implicit provider count limit');
+   links[99].focus();links[99].scrollIntoView();assert(document.activeElement===links[99],'Last link receives focus');
+   dialog.querySelector('button').scrollIntoView();
+   const button=dialog.querySelector('button').getBoundingClientRect(),box=dialog.getBoundingClientRect();
+   assert(button.top>=box.top&&button.bottom<=box.bottom,'Cancel remains reachable');
+  }));
+  await check('全CSS変数と外部クラス上書きを維持',()=>withDialog({},points.nagoya,async(chooser,dialog)=>{
+   const style=document.createElement('style');
+   style.textContent='.map-link-chooser{--mlc-background:rgb(1,2,3);--mlc-color:rgb(240,241,242);--mlc-border-color:rgb(30,40,50);--mlc-border-radius:20px;--mlc-max-width:250px;--mlc-font-size:18px;--mlc-accent-color:rgb(50,60,70);--mlc-hover:rgb(70,80,90);--mlc-backdrop:rgba(0,0,0,.7)}.map-link-chooser .mlc-title{letter-spacing:2px}.map-link-chooser .mlc-name{font-weight:700}.map-link-chooser .mlc-list{gap:12px}.map-link-chooser .mlc-link{padding-left:18px}.map-link-chooser .mlc-cancel{font-weight:700}';
+   document.head.append(style);
+   try{
+    const computed=getComputedStyle(dialog);
+    assert(computed.backgroundColor==='rgb(1, 2, 3)'&&computed.color==='rgb(240, 241, 242)'&&computed.borderTopColor==='rgb(30, 40, 50)','Theme colors');
+    assert(computed.borderTopLeftRadius==='20px'&&computed.fontSize==='18px'&&dialog.getBoundingClientRect().width<=250.5,'Theme dimensions');
+    assert(getComputedStyle(dialog,'::backdrop').backgroundColor==='rgba(0, 0, 0, 0.7)','Backdrop variable');
+    assert(computed.getPropertyValue('--mlc-accent-color').trim()==='rgb(50,60,70)'&&computed.getPropertyValue('--mlc-hover').trim()==='rgb(70,80,90)','Interaction color variables');
+    assert(getComputedStyle(dialog.querySelector('.mlc-title')).letterSpacing==='2px'&&getComputedStyle(dialog.querySelector('.mlc-name')).fontWeight==='700','Title and name classes');
+    assert(getComputedStyle(dialog.querySelector('.mlc-list')).gap==='12px'&&getComputedStyle(dialog.querySelector('.mlc-link')).paddingLeft==='18px'&&getComputedStyle(dialog.querySelector('.mlc-cancel')).fontWeight==='700','List, link and cancel classes');
+   }finally{style.remove();}
+  }));
   await check('CSSの操作サイズ・画面幅・変数上書き',()=>withDialog({},points.nagoya,async(chooser,dialog)=>{
    for(const control of dialog.querySelectorAll('a,button'))assert(control.getBoundingClientRect().height>=44,'44px minimum target');
    assert(dialog.getBoundingClientRect().width<=window.innerWidth-31,'Dialog fits viewport');
