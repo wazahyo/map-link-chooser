@@ -1,0 +1,80 @@
+# Map Link Chooser 現行仕様
+
+更新日: 2026-12-01。Issue #1で既定を4種へ変更。元の実装基準: c5d0fd33cad34b3a7332b07bb2d98f27c080f0a1。根拠: map-link-chooser.js、map-link-chooser.css、examples/index.html。この文書は実装の記録であり、外部サービスへの適合保証ではない。
+
+## 公開JavaScript API
+
+ブラウザーはglobalThis.MapLinkChooser、CommonJSはmodule.exportsでクラスを公開する。HTTPサーバーAPI、Method/Path、HTTPステータス、Request body、認証・権限、Controller/Serviceは存在しない。
+
+| 呼び出し | 入力・動作 | 戻り値 |
+| --- | --- | --- |
+| new MapLinkChooser(options={}) | 下表のオプションを浅くマージ | インスタンス |
+| getLinks(point) | 座標検証、指定順にリンク生成、端末フィルター | {label: string, url: string}[] |
+| open(point) | リンク生成後に既存dialogを閉じ、新規dialogを表示 | undefined |
+| close() | 当該インスタンスのdialogを閉じて除去。未表示なら何もしない | undefined |
+
+| オプション | 既定値・扱い |
+| --- | --- |
+| providers | ['google','apple','yahoo','osm']。IDまたは独自オブジェクトの配列。navitime/gsiも明示指定可能 |
+| autoDetectDevice | true。truthyならdevicesでフィルター |
+| locale | 'ja'。'ja'と完全一致なら日本語、それ以外は英語 |
+| title | 未指定。truthyな値があれば既定見出しより優先 |
+
+point.lat / point.lngは有限のnumberが必須。緯度[-90,90]、経度[-180,180]を端点含めて受理し、READMEではWGS84と記載。実装に座標系変換はない。nameは任意でString(point.name ?? '')に変換する。入力オブジェクト全体のコピーや保存はしない。
+
+独自プロバイダーはlabel、url(point)を持ち、devicesは任意。端末値はios / android / desktop。iPhone/iPad/iPod、またはMacIntelかつmaxTouchPoints>1をios、Androidをandroid、それ以外をdesktopと判定する。組み込みにはdevices制限なし。urlはnew URL()で解析できる絶対HTTP(S) URLを返す必要がある。labelはString()変換され、必須文字列としての検証はない。独自関数に渡すpointは同一呼び出し内で共有されるため、変更を避ける。
+
+## エラー仕様
+
+| 条件 | 結果 |
+| --- | --- |
+| 座標欠落、非number、非有限、範囲外 | RangeError('Invalid coordinates') |
+| 不明な組み込みID、urlが関数でないプロバイダー | TypeError('Invalid provider') |
+| HTTP(S)以外 | TypeError('Only HTTP(S) URLs are supported') |
+| 不正URL、独自関数・オプション構造・DOMの失敗 | 元の例外が伝播。包括的な検証やエラー表示なし |
+
+コンストラクター時点で全オプションを検証するものではない。
+
+## 組み込みURL（実装の生成式）
+
+以下のlat/lngは入力数値。encodeURIComponentをencと表記する。名称をURLに渡すのはAppleのみ。
+
+| ID / ラベル | 生成式 |
+| --- | --- |
+| google / Google Maps | https://www.google.com/maps/search/?api=1&query= + enc(lat+','+lng) |
+| apple / Apple Maps | https://maps.apple.com/?ll= + lat+','+lng + '&q=' + enc(nameまたはlat+','+lng) |
+| yahoo / Yahoo!マップ | https://map.yahoo.co.jp/?lat= + lat + '&lon=' + lng + '&zoom=17' |
+| navitime / NAVITIME | https://www.navitime.co.jp/maps/poi?lat= + lat + '&lon=' + lng |
+| osm / OpenStreetMap | https://www.openstreetmap.org/?mlat= + lat + '&mlon=' + lng + '#map=17/' + lat + '/' + lng |
+| gsi / 地理院地図 | https://maps.gsi.go.jp/#17/ + lat + '/' + lng + '/' |
+
+返却URLはnew URL(...).hrefで正規化される。URL生成式は変更なし。既定4種はCodex in-app browserで国内1地点・海外3地点を表示確認した。Appleの旧ll/qは現行Webで/placeのcoordinate/nameへ転送される。NAVITIMEは負座標で東京駅へ戻り、地理院地図はズーム17で海外地図が表示されないため、ユーザー指定で両者を既定から除外し、明示指定のみ残した。詳細は [検証記録](../../specs/1/url-verification.md)。全端末・認証・アプリ起動は未確認。
+
+## 画面仕様
+
+| 画面 | URL / route | 目的・関連実装 |
+| --- | --- | --- |
+| デモ | examples/index.html（静的ファイル、ルーターなし） | 名古屋駅の固定地点を開く。入力フォームなし |
+| 選択ダイアログ | 固有URLなし | open()がdialogを生成。map-link-chooser.cssで装飾 |
+
+デモは見出し、名古屋駅の表示、「地図アプリで開く」ボタンを持ち、座標35.1709,136.8815と名称をopen()に渡す。HTTP APIは使用しない。
+
+ダイアログの表示は見出し（既定: 地図アプリで開く / Open in maps）、空でない場合の名称、指定順のリンク、キャンセル（Cancel）。リンク選択は新しいタブを開く動作とダイアログの終了。キャンセル、枠外クリック、ネイティブdialogの閉じる操作で終了する。Escはネイティブdialogの動作に依存し、Codexブラウザーで閉じることを確認済み。実機は未確認。最初のリンク、リンクがなければキャンセルにフォーカスし、closeイベント時に元の接続中要素へ戻す。
+
+| 状態 | 表示 |
+| --- | --- |
+| 通常 | 地図リンク一覧 |
+| データなし | 利用可能な地図がありません / No maps available、キャンセル |
+| ローディング | 非同期処理・専用表示なし |
+| エラー | 専用表示なし。例外が呼び出し元へ伝播 |
+| 権限なし | 独自の認証・権限状態なし |
+
+## CSS契約
+
+ルート.map-link-chooser、子.mlc-title / .mlc-name / .mlc-list / .mlc-link / .mlc-cancel。変数は--mlc-background、--mlc-color、--mlc-border-color、--mlc-border-radius、--mlc-max-width、--mlc-font-size、--mlc-accent-color、--mlc-hover、--mlc-backdrop。既定最大幅400px、最大高さ85vh、操作要素の最小高さ44px。
+
+## 未確認事項
+
+外部表示は国内1・海外3地点の限定確認。CodexブラウザーでDOM/CSS 11件が通常幅・375px幅で成功し、既存デモの開閉・Esc・キャンセル・枠外・フォーカス復帰・別タブ表示も確認した。file:の直接アクセスは拒否されたため、検証対象5ファイルに限定した読み取り専用ループバックHTTP配信で確認した。
+
+ユーザー指定により今回の検証はCodexブラウザーに限定し、Issue #1のローカル開発タスクは完了。実端末の判定精度、OS別アプリ起動、スクリーンリーダー、複数インスタンス同時表示、極域・位置精度は未保証。NAVITIMEの正式仕様と明示navitime/gsiの海外制約も残る。

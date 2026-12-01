@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map Link Chooser browser checks</title>
+<link rel="stylesheet" href="../map-link-chooser.css">
+<style>
+ body{font:16px/1.6 system-ui,sans-serif;margin:24px;max-width:900px}
+ main button,main select,main input{font:inherit;margin:4px;padding:8px}
+ label{display:block}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+ .pass{color:#176b22}.fail{color:#a40000}
+</style>
+<main>
+ <h1>Map Link Chooser ブラウザー検証</h1>
+ <p>自動DOM検証は外部サイトへ移動しません。実機のキーボード操作・外部表示とは別に判定します。</p>
+ <button id="run" type="button">自動DOM検証を実行</button>
+ <p id="summary" role="status">未実施</p>
+ <ol id="results"></ol>
+ <h2>操作確認</h2>
+ <label>地点
+  <select id="point">
+   <option value="nagoya">名古屋駅</option>
+   <option value="sydney">シドニー</option>
+   <option value="newyork">ニューヨーク</option>
+   <option value="buenosaires">ブエノス・アイレス</option>
+  </select>
+ </label>
+ <label>名称 <input id="name" value="名古屋駅"></label>
+ <label>表示条件
+  <select id="scenario">
+   <option value="default">既定4種・日本語</option>
+   <option value="english">既定4種・英語</option>
+   <option value="empty">空の一覧</option>
+   <option value="all">明示指定6種（NAVITIME・地理院地図に海外制約あり）</option>
+   <option value="custom">独自タイトル・CSS</option>
+  </select>
+ </label>
+ <button id="open" type="button">選択画面を開く</button>
+ <p>Tab / Shift+Tab、Esc、キャンセル、枠外クリック、外部リンク選択、元ボタンへのフォーカス復帰、狭い画面での表示を確認してください。</p>
+ <p>外部リンク選択時のみ、指定地点を各地図サイトへ送信します。</p>
+ <h2>自動検証結果</h2>
+ <pre id="report">未実施</pre>
+</main>
+<script src="../map-link-chooser.js"></script>
+<script src="browser.js"></script>
+</html>
