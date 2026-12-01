@@ -1,5 +1,19 @@
 # テスト方針
 
+## Issue #5以降の実行方法（2026-12-02）
+
+以下が現在の実行構成。後続節の古い件数・「CIなし」は各調査時点の記録。
+
+- Node.js 18以上: `npm test`（製品21件＋結果検証/配信2件）。依存導入不要。
+- Node.js 24: `npm ci`、`npx playwright install chromium`、`npm run test:browser:runner`（異常・未完了・ページ例外・子プロセス終了コード4件）、`npm run test:browser`（既存DOM21項目×2画面幅）。
+- CI: .github/workflows/tests.yml。PR/main push/手動、Node 18/24、ブラウザーはNode 24/Chromium、1280×720・375×667。contents:read、Secrets不要、Nodeジョブ5分・ブラウザージョブ10分上限。
+- tests/browser-runner.jsは許可ファイルだけをループバック配信する。前回結果を消し、今回の完了JSONと予定項目の順序・名前・全成功を要求。空・欠落・未知状態・不正結果・失敗・ページ例外・未完了で失敗する。各操作・完了待ち60秒、CLI全体180秒、自動再試行なし。
+- 予定項目名はtests/browser.jsの `await check('名前', ...)` から取得する。追加時はこの形式と一意な名前を維持する。手動ページと自動結果を分岐させない。
+- ブラウザー取得には通信が必要。通常検証は外部地図へ接続しない。実機・実キー・外部表示は別に記録する。
+- 失敗時はActionsログまたはローカルの例外・終了コードを確認。取得・起動・配信失敗と検証失敗を区別する。独自通知・成果物は追加せず、Actionsログの保存期間はリポジトリ設定に従う（期間未確認）。
+
+製品JS/CSS・既存テストページは変更なし。実績はdocs/specs/5/test-plan.md。
+
 調査日: 2026-12-01。根拠: package.json、tests/links.test.js、README.md、docs/specs/1/test-plan.md。
 
 ## 既存構成・実行

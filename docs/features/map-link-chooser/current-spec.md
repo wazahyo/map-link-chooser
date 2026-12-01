@@ -1,5 +1,9 @@
 # Map Link Chooser 現行仕様
 
+## Issue #5: 開発用検証基盤（2026-12-02）
+
+製品JS/CSS・公開APIの変更なし。npm testはNode標準23件（製品21＋検証基盤2）。開発用依存としてPlaywrightを固定し、Node 24で `npm run test:browser:runner` と `npm run test:browser` を実行する。ブラウザー検証は既存ページ21項目をChromium通常幅・狭幅で再利用する。CI条件・失敗時の扱いはREADME.mdとdocs/testing-policy.mdに記録。実行時依存ゼロを維持し、CI成功を全実機・外部地図の保証へ拡張しない。
+
 更新日: 2026-12-01。Issue #1で既定を4種へ変更。元の実装基準: c5d0fd33cad34b3a7332b07bb2d98f27c080f0a1。根拠: map-link-chooser.js、map-link-chooser.css、examples/index.html。この文書は実装の記録であり、外部サービスへの適合保証ではない。
 
 ## 公開JavaScript API

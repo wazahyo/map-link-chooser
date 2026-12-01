@@ -47,6 +47,21 @@ Issue #1時点のCodexブラウザーでは1280×720・375×667の両方で11件
 
 MIT License.
 
+## 自動ブラウザー検証・CI
+
+`npm test`はNode.js 18以上、依存インストール不要の23件（製品21件＋検証基盤2件）。ブラウザー検証の開発環境はNode.js 24を使用する。
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:browser:runner
+npm run test:browser
+```
+
+Playwrightは開発用依存のみ。ライブラリ利用時の依存・ビルド・APIキーは不要。ブラウザーランナーは既存21項目をChromiumの1280×720・375×667で実行し、失敗・欠落・不正結果・ページ例外・未完了で非0終了する。追加する検証は既存の `await check('名前', ...)` 形式と一意な名前を維持する。全体上限180秒、各操作・完了待ち60秒、自動再試行なし。
+
+GitHub ActionsはPR、mainへのpush、手動起動に対応。Node 18/24のNodeテストと、Node 24のブラウザー検証を分ける。ブラウザーの取得・OS依存導入はCIで行う。失敗はActionsの該当ジョブログで確認し、環境起動・取得の失敗と検証項目の失敗を区別する。独自通知・成果物保存・ブランチ保護は追加しない。実機・全ブラウザー・外部地図の実表示は別の確認であり、このCIでは保証しない。
+
 ## 開発ドキュメント
 
 - [製品概要](docs/product-overview.md)

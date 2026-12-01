@@ -1,5 +1,12 @@
 # Map Link Chooser 変更記録
 
+## 2026-12-02 Issue #5 検証基盤
+
+- Node標準の結果検証・配信テスト2件、実ブラウザーのランナー検証4件を追加。製品Node21件・DOM21項目を再利用。
+- 開発用Playwright、固定lock、ブラウザーランナー、GitHub Actions（PR/main push/手動、Node18/24、Chromium通常幅/狭幅）を追加。
+- 失敗・欠落・不正結果・未完了を失敗終了へ接続。実行時依存・製品JS/CSS・公開APIは変更なし。
+- 実績と未確認範囲はdocs/specs/5/test-plan.md。
+
 ## 2026-12-01 文書整備
 
 - 実装基準c5d0fd33cad34b3a7332b07bb2d98f27c080f0a1のAPI・画面・URL生成式をcurrent-spec.mdに記録。
