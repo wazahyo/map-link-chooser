@@ -18,7 +18,7 @@ function location(p){
 }
 class MapLinkChooser {
  constructor(options={}){
-  this.options={providers:['google','apple','yahoo','navitime','osm','gsi'],locale:'ja',autoDetectDevice:true,...options};
+  this.options={providers:['google','apple','yahoo','osm'],locale:'ja',autoDetectDevice:true,...options};
   this.dialog=null;
  }
  getLinks(point){
