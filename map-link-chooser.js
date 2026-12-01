@@ -24,7 +24,15 @@ class MapLinkChooser {
  getLinks(point){
   const p=location(point);
   return this.options.providers.map(item=>{
-   const v=typeof item==='string'?(Object.hasOwn(providers,item)?providers[item]:null):item;
+   let v=typeof item==='string'?(Object.hasOwn(providers,item)?providers[item]:null):item;
+   if(item&&typeof item==='object'&&Object.hasOwn(item,'id')&&typeof item.url!=='function'){
+    if(typeof item.id!=='string'||!Object.hasOwn(providers,item.id)||Object.keys(item).some(key=>key!=='id'&&key!=='devices'))throw new TypeError('Invalid built-in provider configuration');
+    v=providers[item.id];
+    if(Object.hasOwn(item,'devices')&&item.devices!==undefined){
+     if(!Array.isArray(item.devices)||Array.from(item.devices).some(value=>!['ios','android','desktop'].includes(value)))throw new TypeError('Invalid provider devices');
+     v={...v,devices:item.devices};
+    }
+   }
    if(!v||typeof v.url!=='function') throw new TypeError('Invalid provider');
    if(this.options.autoDetectDevice&&v.devices&&!v.devices.includes(device()))return null;
    const url=new URL(v.url(p));

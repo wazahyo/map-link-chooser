@@ -86,3 +86,13 @@ map-link-chooser.cssのルートでoverflow-wrap:anywhereを指定し、空白�
 Codexブラウザーで18項目を1280×720・375×667・320×480・640×360で確認。20回の再open、2インスタンスの前面/背面終了、復帰元削除/無効化、長文1～10000文字と100リンクのスクロール、全CSS変数・代表クラス上書きを確認した。インスタンスを自動排他にせず、復帰元が利用できない場合に独自の代替先を追加しない。
 
 既定4リンクのクリックとGoogleのEnterで実タブ生成を確認。実タッチ・全OS・スクリーンリーダー・規格準拠は未保証。詳しくは [Issue #3確認結果](../../specs/3/test-plan.md)。上記Issue #1時点で未確認だった項目のうち、今回確認した範囲を更新する記録である。
+
+## Issue #4: 組み込み端末条件の上書き（2026-12-02）
+
+providersの要素に`{id:'apple', devices:['ios']}`を追加。既存文字列と独自オブジェクトは維持。idは自身のプロパティで既存6IDの文字列、devices省略/undefinedは組み込み条件を継承する。新形式ではdevicesだけを上書きし、組み込みURL・表示名は維持する。条件の解決時に共有定義を変更しない。
+
+devicesはios/android/desktopの配列で重複可。空配列はフィルター有効時に非表示。null・非配列・未知値・欠落要素はTypeError('Invalid provider devices')。不明/非文字列id、id/devices以外の列挙可能キーはTypeError('Invalid built-in provider configuration')。検証はgetLinks()/open()のリンク生成時で、autoDetectDevice=falseでも新形式の不正設定を拒否する。
+
+urlが関数ならid付きでも既存独自プロバイダーとして扱う。既存形式のlabel変換・devices処理・HTTP(S)・URL関数の例外は維持。順序・重複・既定4種・全IDも変更なし。更新API・キャッシュ・凍結・表示中の自動反映・非同期・新しいURL制限は追加しない。
+
+Node21件、Codexブラウザー21項目が通常幅・375px幅で成功。API/設定エラーが既存dialogを破壊しないことも確認。実機・外部サイトの保証とは区別する。詳細は [Issue #4要件](../../specs/4/requirements.md) と [確認結果](../../specs/4/test-plan.md)。
