@@ -1,0 +1,19 @@
+{
+  "name": "map-link-chooser",
+  "version": "0.1.0",
+  "description": "Framework-independent map service chooser",
+  "main": "map-link-chooser.js",
+  "style": "map-link-chooser.css",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "files": [
+    "map-link-chooser.js",
+    "map-link-chooser.css"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wazahyo/map-link-chooser.git"
+  }
+}
