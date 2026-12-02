@@ -1,5 +1,18 @@
 # Issue #7 実装前確認計画
 
+## 2026-12-02 公開後の最終結果
+
+- 対象: v1.0.0 / `578fe46a62863b3f599022fcaa762104ca5ff518`。main対象CI run 46836005511はsuccess。製品JS/CSS不変で#2の限定実機受入を適用。
+- T-12: ユーザー本人のnpmログイン・2FA後に公開成功。初回試行は2FA未設定でE403、設定後のブラウザー承認で成功。認証情報は記録しない。名前の利用可否は実公開成功で確認。
+- T-14/15: タグを対象コミットへpushし、保存した同一tarballをnpmへ公開。処理中は固定版viewがE404だったが後に取得成功。`npm view map-link-chooser@1.0.0 name version dist --json --registry=https://registry.npmjs.org`、固定版のnpm packおよび別の一時利用側へのnpm installを実行。レジストリのintegrity、取得tarballのSHA512、公開前候補と6同梱ファイルが一致。require解決先も導入先。
+- T-03〜09/17/19/20のnpm取得後範囲: 導入先のAPI21件と製品DOM21項目×1280×720/375×667が成功。試験コードは導入後にコピーし配布物に含めない。DB/バックエンド/実行時依存/製品ログの追加なし。
+- T-16: [CDN JS](https://cdn.jsdelivr.net/npm/map-link-chooser@1.0.0/map-link-chooser.js)・[CDN CSS](https://cdn.jsdelivr.net/npm/map-link-chooser@1.0.0/map-link-chooser.css)を実取得しHTTP200、npm導入物とバイト一致。ブラウザーの検証ページで両ファイルを実CDNから読み込み、正常レスポンスを確認。製品DOM21項目×1280×720/375×667が成功。ループバックと対象CDN以外は遮断。最初のCDN試験は初期レポートを誤読した検証側エラーで、初期値をクリアして再実行し成功。製品側修正なし。
+- T-14/18/20: [Release v1.0.0](https://github.com/wazahyo/map-link-chooser/releases/tag/v1.0.0)をCDN確認後に作成。タグの付替え・npm同版の上書きなし。tarball・pack.json・release.json・public-verification.jsonを添付。2FA拒否・npm反映待ちは部分成功として追跡し、成功済み段階を再作成しなかった。
+- T-01/02: 日英のCommonJS/設定/直接HTML/CSS例とCDN例のローカル再現は公開前に成功。公開後は実CDNで同じ製品DOMを検証。mainの日英文書へ公開実績と導入例を反映。tarball内READMEは公開準備時点の記述でありReleaseで注記。公開済み内容は改変しない。
+- npm URL: [map-link-chooser 1.0.0](https://www.npmjs.com/package/map-link-chooser/v/1.0.0)。integrityは `sha512-DuSTKEtELFPIsyChnSCZg7HhNvQFfTmSf9Hk+cupfSTMRwKJB/dJbkW0Cg4odcL62k76O11aCkeLaUlOtBleWg==`。
+
+AC-1〜6/C-1は合意した範囲で達成。T-10/11は採用判断による省略。実機再確認・実キー操作・全外部地図の再表示・PC未検証環境・公開停止/復旧演習は追加実施せず、#2の限定受入と既存制約を維持。以下の未実施/公開待ちは各時点の履歴。
+
 ## 2026-12-02 1.0.0候補の検証
 
 npm version 1.0.0 --no-git-tag-version --ignore-scriptsでpackage.json/lockのみ版更新。製品JS/CSS不変。npm test 24件、npm run test:packageの導入先API21件・DOM21項目×2幅、日英のCommonJS/設定/直接HTML/CSS/CDN例のローカル再現が成功。CDNの固定版パスもmanifestと一致することを確認。実CDNからの取得は未実施。

@@ -1,5 +1,9 @@
 # Issue #7 初回公開手順
 
+## 実施済みの状態
+
+2026-12-02にv1.0.0 / 578fe46から公開完了。npm・実CDN取得とAPI/DOM、Release添付物の一致を確認。公開後結果はtest-plan.mdと[Release](https://github.com/wazahyo/map-link-chooser/releases/tag/v1.0.0)を参照。以下は実行手順の記録で、同じ版を再公開する指示ではない。候補時点の未認証記述は履歴。
+
 更新日: 2026-12-02。公開担当・判断者はユーザー本人。後続の「進めて」により推奨1.0.0で準備する。npm認証は未完了。以下は手順であり公開実績ではない。対象はpublic npmと、候補jsDelivr。
 
 ## 現在の確認結果

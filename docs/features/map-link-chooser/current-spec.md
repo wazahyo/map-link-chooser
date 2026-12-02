@@ -2,6 +2,8 @@
 
 ## Issue #7: 要件整理・設計案・確認計画・タスク案（2026-12-02）
 
+1.0.0を正式公開。[npm](https://www.npmjs.com/package/map-link-chooser/v/1.0.0)・[Release](https://github.com/wazahyo/map-link-chooser/releases/tag/v1.0.0)。対象v1.0.0/578fe46と配布物の整合性、npm API21件・DOM21項目×2幅、実jsDelivrの内容一致・DOM21項目×2幅を確認。日英READMEへ公開実績を反映。API・CSS・依存は維持。#2限定実機受入を適用し全環境保証へ拡張しない。以下の公開待ちは履歴。
+
 1.0.0の公開準備へ進み、package.json/lockの版と日英の固定版npm/CDN例を更新。配布試験へ検証済み候補保存を追加。例のCDNパスは公開待ちで、ローカル再現を実CDN検証と扱わない。製品JS/CSS・API・依存は不変。npm認証待ちで正式公開は未実施。
 
 PR #13をマージし、main対象のCI成功を確認。公開担当はユーザー本人と確定し、Issue #7のrelease.mdへ段階公開・取得確認・部分成功時の再開を具体化。版番号・npm認証/権限確認待ちで正式公開は未実施。製品仕様・コード・設定変更なし。
