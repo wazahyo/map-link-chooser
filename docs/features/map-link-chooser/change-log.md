@@ -1,5 +1,36 @@
 # Map Link Chooser 変更記録
 
+## 2026-12-02 Issue #7 日英文書・配布検証
+
+- README.mdとREADME.en.mdを整備し、英語説明を同梱。既存API/CSS・制約・実機受入範囲を両言語で記載。
+- scripts/verify-package.js / npm run test:packageを追加。実tarballの隔離導入、内容/異常検出、製品API21件・DOM21項目×2幅と日英例を検証し成功。既存24件・ランナー4件・デモ3幅も成功。
+- 製品JS/CSS・実行時依存・CIは不変。npm E404/未認証、remoteタグ/Release空。版・公開担当と権限確認待ちで、タグ・npm・Release・CDNの実公開確認は未実施。
+
+## 2026-12-02 Issue #7 推奨案採用
+
+- ユーザー指示をRequirements・Design・test-plan・tasksへ反映。日英分割・既存形式・互換性維持・#2限定受入の条件付き引継ぎ・公開順序と完了条件を採用。ES Modules/minifyは今回省略。
+- 名前・版・権限・担当・CDN実URL等は調査待ち。実装・設定・公開変更なし。
+
+## 2026-12-02 Issue #7 タスク分解
+
+- Requirements・Design・test-planを参照し、docs/specs/7/tasks.mdへ対象・前提・完了条件・確認コマンド付きの16タスクを依存順に整理。
+- 文書・配布設定・条件付き形式・テスト・公開操作を分離。新規ファイル名や公開コマンドの具体化を前提作業とし、未決事項は確定しない。実装・設定・公開変更なし。
+
+## 2026-12-02 Issue #7 実装前確認計画
+
+- Issue本文・コメント、関連Spec・現在仕様・既存試験を確認し、docs/specs/7/test-plan.mdへ20項目を整理。正常・異常・境界・権限・DB・画面・API・回帰と自動/手動をACへ対応付けた。
+- 公開前梱包/利用検証と公開後のnpm/CDN実取得を分離。ES Modules/minify・版・権限・#2受入適用等の期待結果は暫定。コード・設定・依存・公開変更なし。
+
+## 2026-12-02 Issue #7 設計案
+
+- Requirementsと調査文書・実装・配布設定を確認し、docs/specs/7/design.mdを追加。日英文書、配布物検証、条件付き追加形式、公開段階、影響・復旧・未決事項を整理。
+- npm/Nodeの公式資料で梱包・公開とexportsの影響を確認。npm名/権限・既存公開物・CDN・版・実機受入条件は未確定。コード・設定・依存・公開変更なし。
+
+## 2026-12-02 Issue #7 要件整理
+
+- Issue本文・コメントとREADME・現行仕様・package.json・LICENSEを確認し、docs/specs/7/requirements.mdを追加。要件案と6観点の質問を分離。
+- パッケージ名/公開権限、CDN、追加形式、正式版、Issue #2の限定実機受入の適用は未確定。設計・コード・設定・依存・タグ/Release/npm公開は変更なし。
+
 ## 2026-12-02 Issue #2 最低限受入
 
 - ユーザーのiPhone/Android実機問題なし、PC Safari/Firefoxは未検証で可、最低限クリアとの判断を反映。Windows Chromeの既定4種・名古屋駅Web表示/復帰の観測、Edge未完了、アプリ状態等の未確認も明記。

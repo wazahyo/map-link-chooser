@@ -1,8 +1,12 @@
 # Map Link Chooser
 
-外部地図サービスを選択する軽量な JavaScript ライブラリ。依存関係・APIキー・ビルド不要。
+[English](README.en.md) · [公開デモ](https://wazahyo.github.io/map-link-chooser/examples/index.html)
 
-## Quick start
+外部地図サービスを選択する軽量なJavaScriptライブラリ。フレームワーク非依存、実行時依存ゼロ、ビルド・APIキー不要。
+
+## 導入
+
+同じ版のmap-link-chooser.jsとmap-link-chooser.cssを配置する。
 
 ```html
 <link rel="stylesheet" href="map-link-chooser.css">
@@ -14,111 +18,96 @@ document.querySelector('#map').onclick = () => chooser.open({lat:35.1709,lng:136
 </script>
 ```
 
-## Configuration
+### npm / CDN
 
-providers: 配列の順序で表示。google, apple, yahoo, navitime, osm, gsi が組み込みID。
-既定は google, apple, yahoo, osm の4種。NAVITIME・地理院地図は `new MapLinkChooser({providers:['navitime','gsi']})` のように明示指定で利用可能。
-独自プロバイダーは {label, url: point => HTTP(S) URL, devices: ['ios','android','desktop']} で指定可能。devices は省略可能。組み込みはすべてHTTPS。独自プロバイダーのHTTPも実装上は許可される。
-autoDetectDevice: true (既定)。false で端末フィルターを無効化。
-locale: ja (既定) または en。title: 任意の見出し。
+初回公開準備中。公開名・版・権限とCDN固定版URLは未確認で、レジストリ/CDNからの導入は未検証。公開後に固定版の導入例を掲載する。ローカルtarballは `npm install /path/to/package.tgz` で導入可能。
 
-open({lat,lng,name}) は選択画面を開く。close() は閉じる。getLinks(point) は表示対象のリンクを返す。
-緯度経度は WGS84 の数値。名称は任意。
+現行名のtarballを導入した利用側ではCommonJSを使える。
+
+```js
+const MapLinkChooser = require('map-link-chooser');
+const links = new MapLinkChooser().getLinks({lat:35.1709,lng:136.8815,name:'名古屋駅'});
+console.log(links);
+```
+
+ブラウザーでは取得したパッケージのJS/CSSを配信し、上のscript/link例と同様に読み込む。mainはmap-link-chooser.js、styleはmap-link-chooser.css。CSSは自動読込しない。NodeでopenするにはDOMが必要。ES Modules専用入口・minify版は今回提供しない。
+
+## API・設定
+
+| API | 動作 |
+| --- | --- |
+| `new MapLinkChooser(options={})` | オプションを設定 |
+| `getLinks({lat,lng,name})` | 表示対象の `{label,url}[]` を返す |
+| `open({lat,lng,name})` | 既存dialogを置換して開く。戻り値なし |
+| `close()` | 当該インスタンスを閉じる。未表示なら何もしない。戻り値なし |
+
+座標はWGS84の有限number。緯度[-90,90]、経度[-180,180]の端点を含む。文字列の座標は拒否。名称は任意で `String(name ?? '')` に変換する。保存・座標系変換は行わない。
+
+| オプション | 既定・扱い |
+| --- | --- |
+| providers | `['google','apple','yahoo','osm']`。順序・重複を維持。空配列可 |
+| autoDetectDevice | true。falseで端末フィルター無効 |
+| locale | 'ja'。完全一致なら日本語、それ以外は英語 |
+| title | truthyな値で既定見出しを上書き |
+
+組み込みIDはgoogle/apple/yahoo/navitime/osm/gsi。NAVITIME・地理院地図は明示指定で利用可能。
+
+```js
+const chooser = new MapLinkChooser({providers:[
+  'google',
+  {id:'apple',devices:['ios']},
+  {label:'独自地図',url:point=>'https://example.com/?lat='+point.lat+'&lng='+point.lng}
+]});
+```
+
+組み込み参照はid/devicesのみ指定可。devices省略/undefinedは既存条件を継承（現在すべて制限なし）。空配列は非表示。端末値はios/android/desktopで、ブラウザー情報から推定しアプリ導入は判定しない。独自形式はlabel・url関数・任意devices。urlが関数ならid付きでも独自形式となる。設定変更は次のgetLinks/openへ反映し、表示中の一覧は自動更新しない。
+
+### エラー・安全性
+
+不正座標は `RangeError('Invalid coordinates')`。不正プロバイダーは `TypeError('Invalid provider')`。組み込み参照の不明ID/余分なキー等は `TypeError('Invalid built-in provider configuration')`、不正な端末配列は `TypeError('Invalid provider devices')`。コンストラクターではなくgetLinks/openで発生する。端末フィルター無効でも組み込み参照の検証を行う。
+
+URLはHTTP(S)の絶対URLのみ許可し、他のスキームは `TypeError('Only HTTP(S) URLs are supported')`。URL解析エラーと独自url関数の例外は伝播する。名称等はtextContentで表示。リンクは別タブで開きnoopener/noreferrerを設定する。HTTP(S)許可は外部サイトやリダイレクトの安全性を保証しない。
 
 ## CSS
 
-.map-link-chooser に CSS 変数 --mlc-background, --mlc-color, --mlc-border-color, --mlc-border-radius, --mlc-max-width, --mlc-font-size, --mlc-accent-color, --mlc-hover, --mlc-backdrop を指定可能。
-.mlc-title, .mlc-name, .mlc-list, .mlc-link, .mlc-cancel も上書き可能。
+CSS読込後のルールで上書き可能。
 
-## Compatibility
+```css
+.map-link-chooser { --mlc-accent-color: #1756aa; --mlc-max-width: 32rem; }
+.mlc-link { font-weight: bold; }
+```
 
-現行の iOS Safari、Android Chrome、PC Chrome/Edge/Firefox/Safari を対象とする。ネイティブ dialog 対応ブラウザが必要。
-HTTPS リンクを使用し、OS・ブラウザの設定に応じてアプリまたは Web 版が開く。インストール済みアプリの判定やアプリ起動の保証は行わない。
-Apple Maps を非対応環境で隠す場合は providers の設定で制御する。
-2026-12-01のCodex in-app browser確認では、既定4種で名古屋駅・ブエノス・アイレス・シドニー・ニューヨークの表示を確認。Appleは日本語・記号を含む名称も表示できた。全OS・ブラウザー・アプリの動作保証ではない。
-NAVITIMEは負座標で東京駅へ戻り、地理院地図は固定ズーム17で海外の地図を表示できなかったため、既定一覧から除外した。明示指定時もこれらの制約がある。
-公式資料・入力・結果・未確認範囲は [Issue #1の検証記録](docs/specs/1/url-verification.md) を参照。
+9変数: --mlc-background、--mlc-color、--mlc-border-color、--mlc-border-radius、--mlc-max-width、--mlc-font-size、--mlc-accent-color、--mlc-hover、--mlc-backdrop。
 
-## Demo / tests
+6クラス: .map-link-chooser、.mlc-title、.mlc-name、.mlc-list、.mlc-link、.mlc-cancel。
 
-examples/index.html をブラウザで開く。Node.js 18 以上で npm test を実行（Nodeテスト21件）。
-画面の回帰検証は tests/browser.html を開き「自動DOM検証を実行」。追加パッケージ不要で21項目を確認する。npm testとは別実行。
-Issue #1時点のCodexブラウザーでは1280×720・375×667の両方で11件成功し、既存デモの開閉・Esc・キャンセル・枠外・フォーカス復帰・外部リンク選択も確認済み。
+## 対応範囲・制約
 
-MIT License.
+対象は現行iOS Safari・Android Chrome・PC Chrome/Edge/Firefox/Safari。ネイティブdialog対応が必要。OS/ブラウザー設定に応じてアプリまたはWeb版が開く。導入アプリの判定・起動は保証しない。Apple等の表示はproviders/devicesで制御可能。
 
-## 自動ブラウザー検証・CI
+NAVITIMEは負座標で東京駅へ戻り、地理院地図は固定ズーム17で海外表示できなかったため既定から除外。明示指定でも制約がある。[公式資料・実表示記録](https://github.com/wazahyo/map-link-chooser/blob/main/docs/specs/1/url-verification.md)。
 
-`npm test`はNode.js 18以上、依存インストール不要の23件（製品21件＋検証基盤2件）。ブラウザー検証の開発環境はNode.js 24を使用する。
+2026-12-02の#2限定受入: iPhone/Androidはユーザー実機確認で問題なし（機種・OS/ブラウザー版・サービス/アプリ状態別の詳細未提示）。Windows Chrome 158.0.8127.37は既定4種の名古屋駅付近Web表示・復帰を確認。Edgeは初期設定案内で未完了、PC Safari/Firefox未検証は許容。全環境・全地点・アプリ起動の保証ではない。[詳細](https://github.com/wazahyo/map-link-chooser/blob/main/docs/specs/2/test-plan.md)。
+
+## 開発・検証
+
+Node18以上の `npm test` は製品21件・検証基盤2件・Pages1件。ブラウザー開発はNode24。
 
 ```sh
 npm ci
 npx playwright install chromium
 npm run test:browser:runner
 npm run test:browser
+npm run test:demo
+npm run test:package
 ```
 
-Playwrightは開発用依存のみ。ライブラリ利用時の依存・ビルド・APIキーは不要。ブラウザーランナーは既存21項目をChromiumの1280×720・375×667で実行し、失敗・欠落・不正結果・ページ例外・未完了で非0終了する。追加する検証は既存の `await check('名前', ...)` 形式と一意な名前を維持する。全体上限180秒、各操作・完了待ち60秒、自動再試行なし。
+Playwrightは開発用のみ。製品DOM21項目×2幅、ランナー4件、デモ3幅、実tarballの隔離導入/API/DOMは別確認。通常ブラウザー回帰は外部地図へ通信しない。実機・実キー・外部表示・公開後npm/CDN確認は別。CIはPR/main push/手動で既存Node18/24・Node24ブラウザー試験を実行し、配布試験は上のコマンドで別実行する。
 
-GitHub ActionsはPR、mainへのpush、手動起動に対応。Node 18/24のNodeテストと、Node 24のブラウザー検証を分ける。ブラウザーの取得・OS依存導入はCIで行う。失敗はActionsの該当ジョブログで確認し、環境起動・取得の失敗と検証項目の失敗を区別する。独自通知・成果物保存・ブランチ保護は追加しない。実機・全ブラウザー・外部地図の実表示は別の確認であり、このCIでは保証しない。
+デモはexamples/index.htmlで座標・名称・サービス選択/順序・テーマを変更可能。入力は保存しない。Pages準備は `npm run prepare:pages`、公開はmainの手動Publish demo。復旧は検証済み版へ戻して再検証・再公開する。ソース差し戻しだけでは配信版は戻らない。[運用記録](https://github.com/wazahyo/map-link-chooser/blob/main/docs/specs/6/test-plan.md)。
 
-## 開発ドキュメント
+[現行仕様](https://github.com/wazahyo/map-link-chooser/blob/main/docs/features/map-link-chooser/current-spec.md) · [変更記録](https://github.com/wazahyo/map-link-chooser/blob/main/docs/features/map-link-chooser/change-log.md) · [テスト方針](https://github.com/wazahyo/map-link-chooser/blob/main/docs/testing-policy.md) · [開発指示](https://github.com/wazahyo/map-link-chooser/blob/main/AGENTS.md)
 
-- [製品概要](docs/product-overview.md)
-- [アーキテクチャ](docs/architecture.md)
-- [現行仕様（JavaScript API・画面）](docs/features/map-link-chooser/current-spec.md)
-- [変更記録](docs/features/map-link-chooser/change-log.md)
-- [テスト方針](docs/testing-policy.md)
-- [AIエージェント共通指示](AGENTS.md)
-- [文書分類・調査結果・未確認事項](docs/documentation-audit.md)
+## ライセンス
 
-`docs/specs/1/` はIssue #1の要件・設計・試験と完了記録。機能の現行仕様は上記current-spec.mdを参照。
-DBやサーバーAPIは存在しない。デモ公開の準備・確認手順は下記を参照。
-
-Issue #3では長い名称・タイトル・リンクラベルを折り返すようCSSを補い、複数インスタンス・連続開閉などの追加試験を実施した。Codexブラウザーで18項目が1280×720・375×667・320×480・640×360の全条件で成功。実機・実タッチ・規格準拠の保証ではない。詳細は [Issue #3の検証記録](docs/specs/3/test-plan.md) を参照。
-
-## 組み込みプロバイダーの端末条件
-
-```js
-const chooser = new MapLinkChooser({
-  providers: [
-    'google',
-    {id: 'apple', devices: ['ios']},
-    {label: '独自地図', url: point => 'https://example.com/?lat=' + point.lat + '&lng=' + point.lng}
-  ]
-});
-```
-
-配列の順序と重複を維持する。削除は配列から外す。`{id:'apple'}` は組み込みURL・表示名・端末条件を使い、devices省略/undefinedは既存条件を継承する。現在の組み込みに端末制限はない。`devices:[]` は非表示。`autoDetectDevice:false` は端末フィルターを無効化する。
-
-新形式で指定できるのはidとdevices。表示名・URLの変更は従来の独自プロバイダーを使う。urlが関数ならidが付いていても従来形式として扱う。既存のID文字列・独自オブジェクト・HTTP(S)許可は変わらない。設定変更は次のgetLinks()/open()へ反映され、表示中の一覧は自動更新しない。
-
-新形式の不明ID、不正なidや余分な列挙可能キーは `TypeError('Invalid built-in provider configuration')`。devicesがnull・非配列、またはios/android/desktop以外や欠落要素を含む場合は `TypeError('Invalid provider devices')`。例: `{id:'unknown'}`、`{id:'apple',label:'変更'}`、`{id:'apple',devices:'ios'}` は不正。
-
-これらはコンストラクターではなくgetLinks()/open()のリンク生成時に発生する。端末フィルター無効でも新形式の設定検証は行う。部分的に黙って除外しない。HTTP(S)許可はサイトの信頼性や外部リダイレクトの安全を保証しない。
-
-Issue #4ではNode21件、Codexブラウザー21項目が1280×720・375×667で成功。端末判定はNodeで模擬確認しており、実機・アプリ起動の保証ではない。詳細は [Issue #4確認結果](docs/specs/4/test-plan.md)。
-
-## 設定を試せるデモと公開準備
-
-[公開デモを試す](https://wazahyo.github.io/map-link-chooser/examples/index.html)
-
-Issue #6の公開デモ実機確認は [Issue #2](https://github.com/wazahyo/map-link-chooser/issues/2) へ引き継ぎ、2026-12-02に下記の範囲でユーザー受入済み。
-
-| 環境 | 確認結果・範囲 |
-| --- | --- |
-| iPhone | ユーザーの実機確認で問題なし。機種・OS/ブラウザー版・サービス/地点別・アプリ有無別の詳細は未提示 |
-| Android | ユーザーの実機確認で問題なし。機種・OS/ブラウザー版・サービス/地点別・アプリ有無別の詳細は未提示 |
-| Windows Chrome 158.0.8127.37 | 既定4種の名古屋駅付近のWeb地図とデモへの復帰を確認。AppleもWeb表示可能。アプリ導入状態は未確認 |
-| Windows Edge | 初期設定案内により検証未完了。ブラウザー設定変更なし |
-| PC Safari・Firefox | 未検証。今回の最低限受入では未検証を許容 |
-
-アプリ起動は保証しない。全機種・全サービス・アプリ有無別の全組合せに対する保証ではない。詳細は [Issue #2の確認記録](docs/specs/2/test-plan.md) を参照。
-
-examples/index.htmlで緯度・経度・任意名称、6サービスの選択と表示順、既定/暗色テーマを変更できる。「初期状態に戻す」で名古屋駅・既定4種へ戻る。入力は保存しない。本体API・CSSは変更していない。
-
-`npm run test:demo`はNode24と既存Playwrightでデモを1280×720・375×667・320×480で検証する。`npm test`は公開物検証1件を含む24件。`npm run prepare:pages`はOSの一時ディレクトリへデモHTMLと製品JS/CSSだけをコピー・照合し、そのディレクトリを表示する。利用者向けビルドは不要。
-
-公開はmainの「Publish demo」を手動実行する。Pagesの公開元はGitHub Actionsに設定済み。Node・製品DOM・ランナー・デモ試験に成功した同一版の3静的ファイルだけを公開する。入口はデプロイ結果のサイトURL配下のexamples/index.html。2026-12-02に初回公開し、Codexブラウザーで上記URLの設定・テーマ・座標入力とエラー・リセットを確認した。
-
-更新も同じ手動処理を使う。復旧はmain上で以前の検証済み版へ必要な差分を戻し、再検証・再公開する。ソース差し戻しだけでは配信版は戻らない。Pages管理者と停止手順・復旧演習の範囲を確認する。復旧演習は未実施。詳細は [Issue #6の記録](docs/specs/6/test-plan.md)。
+[MIT](LICENSE) · Copyright (c) 2026 wazahyo。
