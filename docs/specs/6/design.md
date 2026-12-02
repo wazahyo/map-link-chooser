@@ -133,3 +133,7 @@ Pagesの公開元設定には管理・保守権限が関係する。実際のリ
 ユーザーの「推奨案で進めて」に基づき、推奨デモ範囲と限定静的公開物を採用。具体化した実装・コマンドはtasks.md末尾を参照。デモは単一HTMLを維持し、テーマはbodyのdata-themeに応じて既存dialogクラスへCSS変数を適用する。フォームの空欄を0に変換せず、既存open()を呼ぶ。公開用Actionは公式資料に掲載のupload-pages-artifact@v4、deploy-pages@v4を使用する。検証側contents:read、公開側pages:write/id-token:write、needs:verify、github-pages環境、main限定・手動とする。
 
 Pagesの実設定・公開URL、実機確認の担当/端末、復旧演習は未確認。ローカル準備・検証と実公開を区別し、既存の未採用表記は初稿の履歴として扱う。
+
+## 公開状態（2026-12-02）
+
+承認後に実装6befb94をmainへpush。通常CIと手動Pages公開が成功。公開デモは https://wazahyo.github.io/map-link-chooser/examples/index.html 。Codexブラウザーで公開版の設定・暗色・海外座標・エラー・resetを確認しREADMEへ掲載。スマートフォン実機受入、外部地図実表示、停止/復旧演習は未実施。公開前の表記は履歴として区別する。

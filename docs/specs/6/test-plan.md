@@ -110,3 +110,17 @@ T-01〜10/17/19は上記の採用範囲でローカル確認。非数値/NaN/Inf
 T-11は限定3ファイルの同一内容照合、余分・変更・欠落での拒否をNodeで確認。T-12/13は手動/main限定、needs:verify、公開環境、公開側だけの書込み権限、失敗を無視しない設定をレビュー。実Actionsでの公開条件・権限不足・未完了の失敗検知は未実施。T-18は差分上DB・保存・解析・入力ログなし、外部への通常自動試験通信は遮断。T-20の停止/復旧実演は未実施。
 
 未実施: remote CI、Pages有効化・公開、T-14〜16の公開受入と実URL掲載、実機・外部地図実表示、停止/復旧演習。公開前レビューの段階であり、Issue #6は未完了。実機担当・端末は未決。公開操作をした記録として扱わない。
+
+## 公開結果（2026-12-02）
+
+ユーザーがコミット・push・Pages有効化・デプロイを承認。実装コミット6befb94bd8ee5fbb92e645d7e72da359642e2150をmainへpushし、Pagesをbuild_type:workflowで有効化した。HTTPS強制を確認。github-pages環境が作成され、branch_policy保護があることを読取確認した。
+
+- 通常CI: https://github.com/wazahyo/map-link-chooser/actions/runs/46818013730 （Node18/24とブラウザージョブすべて成功）。
+- 公開: https://github.com/wazahyo/map-link-chooser/actions/runs/46818026923 （verify/deployとも成功）。verifyでNode24の24件、ランナー4件、製品DOM21項目×2幅、デモ3幅、限定公開物を確認後にデプロイ。
+- 実URL: https://wazahyo.github.io/map-link-chooser/examples/index.html 。Pages APIが返したサイトURL配下の実デモをCodexブラウザーで開き確認。
+- 公開版の確認: 初期画面、Appleを先頭へ移動、暗色dialog、シドニーの座標/名称のリンク生成、Esc、空緯度でのエラー・入力フォーカス、resetで名古屋駅/既定4種/既定テーマへ復帰。スクリーンショットで暗色表示を目視確認。
+- READMEへ実URLを掲載し、実際に開いたURLと一致することを照合。公開物のHTML・JS・CSSに今回の文書修正による変更なし。
+
+T-11/12は実際の検証・公開と設定で確認。T-13の正常経路は成功し、失敗停止は既存のneeds依存とローカル検知のレビューが根拠。実Pagesでの意図的な失敗・権限変更は行っていない。T-14はCodexブラウザーの公開後確認まででスマートフォン実機受入は未完了。T-15の外部地図実表示・アプリ起動、T-20の停止/復旧実演も未実施。全端末受入やIssue全体の完了としては扱わず、Issueを閉じない。
+
+公開用upload-pages-artifact内のupload-artifactにNode20非推奨注記が出たが、ランナーはNode24で実行しジョブ成功。公式Action更新時の追跡事項とする。秘密情報・個人情報は記録していない。
