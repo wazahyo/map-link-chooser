@@ -1,5 +1,11 @@
 # Issue #7 実装前確認計画
 
+## 2026-12-02 1.0.0候補の検証
+
+npm version 1.0.0 --no-git-tag-version --ignore-scriptsでpackage.json/lockのみ版更新。製品JS/CSS不変。npm test 24件、npm run test:packageの導入先API21件・DOM21項目×2幅、日英のCommonJS/設定/直接HTML/CSS/CDN例のローカル再現が成功。CDNの固定版パスもmanifestと一致することを確認。実CDNからの取得は未実施。
+
+検証済み候補保存は `npm run test:package -- --output NEW_DIRECTORY`。出力先は新規のみで既存候補を上書きしない。保存したtarballのSHA512とpack/releaseのintegrity、対象コミット・dirty状態を照合する。npm whoamiの再確認はENEEDAUTH。タグ・npm公開・実CDN・Releaseは未実施。
+
 ## 2026-12-02 マージ後確認と公開手順
 
 PR #13のNode18/24・browser成功に加え、マージコミット0e1cf5fbcf323735de37e3c61243169f57ca20feのTests run 46834587819がsuccessであることを確認。過去の現候補CI未実施表記を更新する。npm whoamiの再確認はENEEDAUTH。担当はユーザー本人で確定。GitHubのmainはprotected:false、repo rulesetsは空（読取時点）。タグ規則は対象確定後に再確認する。

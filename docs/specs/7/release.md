@@ -1,13 +1,13 @@
 # Issue #7 初回公開手順
 
-更新日: 2026-12-02。公開担当・判断者はユーザー本人。版番号とnpm認証は未確定。以下は手順であり公開実績ではない。対象はpublic npmと、候補jsDelivr。正式版の値を確定してから順に実施する。
+更新日: 2026-12-02。公開担当・判断者はユーザー本人。後続の「進めて」により推奨1.0.0で準備する。npm認証は未完了。以下は手順であり公開実績ではない。対象はpublic npmと、候補jsDelivr。
 
 ## 現在の確認結果
 
 - PR #13はマージ済み。mainの0e1cf5fbcf323735de37e3c61243169f57ca20feに対するCI run 46834587819はsuccess。PRのNode18/24・browserも成功。
 - GitHub接続はrepo admin/pushあり。読取時のmainはprotected:false、repo rulesets一覧は空。公開直前にも対象タグの規則と重複を再確認する。
 - npm whoamiはENEEDAUTH。GitHub権限はnpm権限の証明ではない。npm viewのE404は名前取得できる保証ではない。
-- 版候補は1.0.0を推奨するが未確定。package.jsonの0.1.0を正式版として扱わない。
+- 版は1.0.0へ更新。名前/権限・公開の成功は未確認。
 
 ## 1. 認証と版の確定
 
@@ -51,22 +51,20 @@ $releaseVersion = $releaseManifest.version
 $releaseTag = 'v' + $releaseVersion
 $releaseCommit = (git rev-parse HEAD).Trim()
 $releaseDirectory = Join-Path ([IO.Path]::GetTempPath()) ('mlc-release-' + [guid]::NewGuid())
-New-Item -ItemType Directory -Path $releaseDirectory | Out-Null
-$releasePackText = npm pack --json --ignore-scripts --pack-destination $releaseDirectory
-if ($LASTEXITCODE -ne 0) { throw 'Packing failed' }
-$releasePack = ($releasePackText | ConvertFrom-Json)[0]
+npm run test:package -- --output $releaseDirectory
+if ($LASTEXITCODE -ne 0) { throw 'Package verification failed' }
+$releasePack = Get-Content -LiteralPath (Join-Path $releaseDirectory 'pack.json') -Raw | ConvertFrom-Json
 $releaseTarball = Join-Path $releaseDirectory $releasePack.filename
 $releaseSha = [Security.Cryptography.SHA512]::Create()
 try {
     $releaseIntegrity = 'sha512-' + [Convert]::ToBase64String($releaseSha.ComputeHash([IO.File]::ReadAllBytes($releaseTarball)))
 } finally { $releaseSha.Dispose() }
 if ($releaseIntegrity -ne $releasePack.integrity) { throw 'Integrity mismatch' }
-$releasePackText | Set-Content -LiteralPath (Join-Path $releaseDirectory 'pack.json') -Encoding utf8
-@{commit=$releaseCommit;name=$releaseName;version=$releaseVersion;tag=$releaseTag;integrity=$releaseIntegrity} |
-    ConvertTo-Json | Set-Content -LiteralPath (Join-Path $releaseDirectory 'release.json') -Encoding utf8
+$releaseRecord = Get-Content -LiteralPath (Join-Path $releaseDirectory 'release.json') -Raw | ConvertFrom-Json
+if ($releaseRecord.dirty -or $releaseRecord.commit -ne $releaseCommit) { throw 'Candidate is not from the clean target commit' }
 ```
 
-内容一覧とtarballの6ファイル、API/DOM検証で使った内容の一致を確認し、pack.json/release.jsonを証跡として保存。公開前の候補は未公開であり、後で変更した候補を既存証跡へ上書きしない。最終tarballも隔離環境へ導入して検証する。
+保存するtarballは隔離導入/API/DOM/日英例が成功した実ファイル。内容一覧と6ファイルを照合し、pack.json/release.jsonを証跡として保持する。出力先は未存在の新しいディレクトリのみ許可し既存候補を上書きしない。公開前の候補は未公開であり、作業ツリーがdirtyなら正式候補と扱わない。
 
 ## 3. タグとnpm公開
 

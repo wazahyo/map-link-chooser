@@ -2,6 +2,8 @@
 
 ## Issue #7: 要件整理・設計案・確認計画・タスク案（2026-12-02）
 
+1.0.0の公開準備へ進み、package.json/lockの版と日英の固定版npm/CDN例を更新。配布試験へ検証済み候補保存を追加。例のCDNパスは公開待ちで、ローカル再現を実CDN検証と扱わない。製品JS/CSS・API・依存は不変。npm認証待ちで正式公開は未実施。
+
 PR #13をマージし、main対象のCI成功を確認。公開担当はユーザー本人と確定し、Issue #7のrelease.mdへ段階公開・取得確認・部分成功時の再開を具体化。版番号・npm認証/権限確認待ちで正式公開は未実施。製品仕様・コード・設定変更なし。
 
 READMEを日英へ分割し、package.jsonへ英語文書同梱とnpm run test:packageを追加。実tarball隔離導入で製品API21件・DOM21項目×2幅、両言語の例が成功。製品JS/CSS・公開API・実行時依存・CIは不変。npmはE404/未認証、remoteタグ/Releaseなし。版・担当・権限確認と公開/実CDN確認は未完了。詳細はIssue #7 test-plan/tasksの進捗節を参照。
