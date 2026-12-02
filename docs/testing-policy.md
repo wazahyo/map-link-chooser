@@ -1,5 +1,9 @@
 # テスト方針
 
+## Issue #7 配布物の検証（2026-12-02）
+
+Node24・既存Playwright/Chromiumで `npm run test:package` を別実行する。実tarballを一時利用側へoffline/ignore-scriptsで導入し、6ファイルの内容・既存main/style・MIT・実行時依存ゼロ、変更/余分/欠落の検出を確認。導入先のJS/CSSに既存API21件・DOM21項目×2幅を適用し、日英のCommonJS/設定/HTML/CSS例も実行する。試験用ファイルは梱包せず導入先へ後からコピーする。通常回帰は外部地図へ通信しない。これは公開前検証で、npm/CDN実取得や実機の保証ではない。CIには追加していない。詳細はdocs/specs/7/test-plan.md。
+
 ## Issue #6の追加検証（2026-12-02）
 
 npm testは公開物の正常・余分なファイル・変更・欠落を確認する1件を加え24件。npm run test:demoはNode24・既存Playwrightでデモ操作を3幅（1280×720、375×667、320×480）で検証する。製品DOM21項目は従来どおり別実行。通常自動検証は外部地図へ接続しない。Pagesはmainからの手動公開前に同じ版の全検証を実行する。公開後のスマートフォン・PC実機/外部表示とCIの実行実績は別に記録し、ローカル成功で代替しない。

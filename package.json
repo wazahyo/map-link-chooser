@@ -10,11 +10,13 @@
     "test:browser": "node tests/browser-runner.js",
     "test:browser:runner": "node --test tests/browser-runner.integration.js",
     "test:demo": "node --test tests/demo.integration.js",
+    "test:package": "node scripts/verify-package.js",
     "prepare:pages": "node scripts/prepare-pages.js"
   },
   "files": [
     "map-link-chooser.js",
-    "map-link-chooser.css"
+    "map-link-chooser.css",
+    "README.en.md"
   ],
   "repository": {
     "type": "git",
