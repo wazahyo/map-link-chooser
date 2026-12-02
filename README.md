@@ -103,7 +103,17 @@ Issue #4ではNode21件、Codexブラウザー21項目が1280×720・375×667で
 
 [公開デモを試す](https://wazahyo.github.io/map-link-chooser/examples/index.html)
 
-Issue #6は公開・README掲載を完了してクローズ。スマートフォン実機確認は [Issue #2](https://github.com/wazahyo/map-link-chooser/issues/2) で実施する（未確認）。
+Issue #6の公開デモ実機確認は [Issue #2](https://github.com/wazahyo/map-link-chooser/issues/2) へ引き継ぎ、2026-12-02に下記の範囲でユーザー受入済み。
+
+| 環境 | 確認結果・範囲 |
+| --- | --- |
+| iPhone | ユーザーの実機確認で問題なし。機種・OS/ブラウザー版・サービス/地点別・アプリ有無別の詳細は未提示 |
+| Android | ユーザーの実機確認で問題なし。機種・OS/ブラウザー版・サービス/地点別・アプリ有無別の詳細は未提示 |
+| Windows Chrome 158.0.8127.37 | 既定4種の名古屋駅付近のWeb地図とデモへの復帰を確認。AppleもWeb表示可能。アプリ導入状態は未確認 |
+| Windows Edge | 初期設定案内により検証未完了。ブラウザー設定変更なし |
+| PC Safari・Firefox | 未検証。今回の最低限受入では未検証を許容 |
+
+アプリ起動は保証しない。全機種・全サービス・アプリ有無別の全組合せに対する保証ではない。詳細は [Issue #2の確認記録](docs/specs/2/test-plan.md) を参照。
 
 examples/index.htmlで緯度・経度・任意名称、6サービスの選択と表示順、既定/暗色テーマを変更できる。「初期状態に戻す」で名古屋駅・既定4種へ戻る。入力は保存しない。本体API・CSSは変更していない。
 
@@ -111,4 +121,4 @@ examples/index.htmlで緯度・経度・任意名称、6サービスの選択と
 
 公開はmainの「Publish demo」を手動実行する。Pagesの公開元はGitHub Actionsに設定済み。Node・製品DOM・ランナー・デモ試験に成功した同一版の3静的ファイルだけを公開する。入口はデプロイ結果のサイトURL配下のexamples/index.html。2026-12-02に初回公開し、Codexブラウザーで上記URLの設定・テーマ・座標入力とエラー・リセットを確認した。
 
-更新も同じ手動処理を使う。復旧はmain上で以前の検証済み版へ必要な差分を戻し、再検証・再公開する。ソース差し戻しだけでは配信版は戻らない。Pages管理者と停止手順・復旧演習の範囲を確認する。実機担当・対象端末は未決、実機確認と復旧演習は未実施。詳細は [Issue #6の記録](docs/specs/6/test-plan.md)。
+更新も同じ手動処理を使う。復旧はmain上で以前の検証済み版へ必要な差分を戻し、再検証・再公開する。ソース差し戻しだけでは配信版は戻らない。Pages管理者と停止手順・復旧演習の範囲を確認する。復旧演習は未実施。詳細は [Issue #6の記録](docs/specs/6/test-plan.md)。
