@@ -103,6 +103,8 @@ Issue #4ではNode21件、Codexブラウザー21項目が1280×720・375×667で
 
 [公開デモを試す](https://wazahyo.github.io/map-link-chooser/examples/index.html)
 
+Issue #6は公開・README掲載を完了してクローズ。スマートフォン実機確認は [Issue #2](https://github.com/wazahyo/map-link-chooser/issues/2) で実施する（未確認）。
+
 examples/index.htmlで緯度・経度・任意名称、6サービスの選択と表示順、既定/暗色テーマを変更できる。「初期状態に戻す」で名古屋駅・既定4種へ戻る。入力は保存しない。本体API・CSSは変更していない。
 
 `npm run test:demo`はNode24と既存Playwrightでデモを1280×720・375×667・320×480で検証する。`npm test`は公開物検証1件を含む24件。`npm run prepare:pages`はOSの一時ディレクトリへデモHTMLと製品JS/CSSだけをコピー・照合し、そのディレクトリを表示する。利用者向けビルドは不要。

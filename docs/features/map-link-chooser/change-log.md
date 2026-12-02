@@ -1,5 +1,10 @@
 # Map Link Chooser 変更記録
 
+## 2026-12-02 Issue #6 クローズ
+
+- ユーザー指示によりスマートフォン実機確認をIssue #2へ引き継ぎ、Issue #6をcompletedでクローズ。両Issue本文とREADME・各Specへ反映。
+- コード・設定・公開物の変更なし。実機未確認と復旧演習等の未実施は制約として保持。
+
 ## 2026-12-02 Issue #6 Pages初回公開
 
 - ユーザー承認に基づき6befb94をmainへpushし、PagesをActions方式で有効化。通常CIと公開run 46818026923のverify/deploy成功を確認。
