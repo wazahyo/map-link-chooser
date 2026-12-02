@@ -1,5 +1,10 @@
 # Map Link Chooser 変更記録
 
+## 2026-12-02 Issue #7 公開手順・残件更新
+
+- 公開担当をユーザー本人に確定。PR #13マージ後のmain CI成功をSpecへ記録。
+- docs/specs/7/release.mdへ梱包固定・整合性・タグ/npm/CDN/Release・部分成功の再開手順を整理。版番号・npm認証/権限待ちで公開は未実施。製品・設定変更なし。
+
 ## 2026-12-02 Issue #7 日英文書・配布検証
 
 - README.mdとREADME.en.mdを整備し、英語説明を同梱。既存API/CSS・制約・実機受入範囲を両言語で記載。

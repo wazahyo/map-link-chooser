@@ -1,5 +1,9 @@
 # Issue #7 要件整理
 
+## 2026-12-02 残件の訂正
+
+公開担当・最終判断者はユーザー本人と確定。以降の担当未確定表記はこの指示で更新する。残る公開前の判断は版番号、npm認証/公開名/権限等であり、担当者を改めて決める必要はない。[公開手順](release.md)を具体化したが、タグ・npm・CDN・Releaseの公開実績ではない。
+
 ## 2026-12-02 実行状況
 
 日本語READMEとREADME.en.md、実tarballの隔離検証scripts/verify-package.jsを追加・整理。package.jsonは英語文書の同梱とtest:packageのみ変更し、名前/版・main/style・依存は維持。npm public registryへのviewはE404、whoamiはENEEDAUTH。名前取得可能・公開権限ありとは判断しない。remoteタグとGitHub Releaseは0件、GitHub接続のrepo権限はadmin/pushあり。版番号とnpm公開担当はユーザーへ確認中。公開先候補はpublic npm、CDN候補はjsDelivrのまま。タグ・Release・npm公開は未実施。

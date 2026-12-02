@@ -1,5 +1,11 @@
 # Issue #7 実装前確認計画
 
+## 2026-12-02 マージ後確認と公開手順
+
+PR #13のNode18/24・browser成功に加え、マージコミット0e1cf5fbcf323735de37e3c61243169f57ca20feのTests run 46834587819がsuccessであることを確認。過去の現候補CI未実施表記を更新する。npm whoamiの再確認はENEEDAUTH。担当はユーザー本人で確定。GitHubのmainはprotected:false、repo rulesetsは空（読取時点）。タグ規則は対象確定後に再確認する。
+
+T-14〜16/18/20の具体操作・部分成功の扱いを[release.md](release.md)へ記載。これは手順のレビューであり公開失敗の実再現・実公開/実取得ではない。版番号とnpm認証待ちで公開段階は未実施。
+
 ## 2026-12-02 実施結果（公開前・未コミット候補）
 
 - 環境: Windows、Node v24.1.0、npm 11.3.0、既存Playwright/Chromium。製品JS/CSSは基準541d600から変更なし。正式な版と候補コミットは未固定。
