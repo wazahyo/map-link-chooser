@@ -20,7 +20,23 @@ document.querySelector('#map').onclick = () => chooser.open({lat:35.1709,lng:136
 
 ### npm / CDN
 
-The initial release is being prepared. The public name, version, publishing rights and fixed-version CDN URLs are not confirmed; registry/CDN installation is unverified. Fixed-version examples will follow publication. Install a local tarball using `npm install /path/to/package.tgz`.
+The initial 1.0.0 release is being prepared. The following fixed-version examples are for use after publication; registry/CDN retrieval is still unverified. Publishing requires npm authentication and confirmation of the name/publishing rights. Install a local tarball using `npm install /path/to/package.tgz`.
+
+```sh
+npm install map-link-chooser@1.0.0
+```
+
+Pin the CDN JS/CSS to the same version (publication pending):
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/map-link-chooser@1.0.0/map-link-chooser.css">
+<script src="https://cdn.jsdelivr.net/npm/map-link-chooser@1.0.0/map-link-chooser.js"></script>
+<button id="map">Open in maps</button>
+<script>
+const chooser = new MapLinkChooser({locale:'en'});
+document.querySelector('#map').onclick = () => chooser.open({lat:35.1709,lng:136.8815,name:'Nagoya Station'});
+</script>
+```
 
 After installing a tarball using the current name, use CommonJS:
 

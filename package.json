@@ -1,6 +1,6 @@
 {
   "name": "map-link-chooser",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Framework-independent map service chooser",
   "main": "map-link-chooser.js",
   "style": "map-link-chooser.css",

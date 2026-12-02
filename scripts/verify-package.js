@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
-const {mkdtemp,readFile,writeFile,cp,rm,readdir}=require('node:fs/promises');
+const {mkdtemp,mkdir,readFile,writeFile,cp,rm,readdir}=require('node:fs/promises');
 const {tmpdir}=require('node:os');
 const path=require('node:path');
 const {createRequire}=require('node:module');
@@ -21,7 +21,7 @@ async function validate(directory){
  for(const key of ['dependencies','optionalDependencies','peerDependencies'])assert.equal(Object.keys(manifest[key]||{}).length,0,`Unexpected ${key}`);
 }
 
-async function verify(){
+async function verify({outputDirectory}={}){
  const npm=process.env.npm_execpath;
  if(!npm)throw new Error('Run with npm run test:package');
  const directory=await mkdtemp(path.join(tmpdir(),'mlc-package-'));
@@ -62,13 +62,19 @@ async function verify(){
    for(const file of ['README.md','README.en.md']){
     const doc=await readFile(path.join(installed,file),'utf8');
     const blocks=Array.from(doc.matchAll(/```(html|js|css)\r?\n([\s\S]*?)```/g));
-    assert.equal(blocks.length,4,'Missing documentation examples');
+    assert.equal(blocks.length,5,'Missing documentation examples');
     for(const block of blocks.filter(block=>block[1]==='js'))runInNewContext(block[2],{MapLinkChooser:consumerRequire(manifest.name),require:consumerRequire,console:{log:links=>assert.equal(links.length,4)}});
+    for(const example of blocks.filter(block=>block[1]==='html')){
     const page=await browser.newPage({viewport:{width:375,height:667}});
     try{
      await page.route('**/*',route=>new URL(route.request().url()).origin===host.url?route.continue():route.abort());
      await page.goto(host.url+'/tests/browser.html');
-     const html=blocks.find(block=>block[1]==='html')[2].replace('href="map-link-chooser.css"',`href="${host.url}/map-link-chooser.css"`).replace('src="map-link-chooser.js"',`src="${host.url}/map-link-chooser.js"`);
+     const cdn=example[2].includes('https://cdn.jsdelivr.net/');
+     const prefix=cdn?`https://cdn.jsdelivr.net/npm/${manifest.name}@${manifest.version}/`:'';
+     assert.ok(example[2].includes(`href="${prefix}map-link-chooser.css"`),'Unexpected CSS example path');
+     assert.ok(example[2].includes(`src="${prefix}map-link-chooser.js"`),'Unexpected JS example path');
+     // CDN examples are rehearsed locally; actual CDN retrieval remains a release check.
+     const html=example[2].replace(`href="${prefix}map-link-chooser.css"`,`href="${host.url}/map-link-chooser.css"`).replace(`src="${prefix}map-link-chooser.js"`,`src="${host.url}/map-link-chooser.js"`);
      await page.setContent(html,{waitUntil:'load'});
      await page.addStyleTag({content:blocks.find(block=>block[1]==='css')[2]});
      await page.locator('#map').click();
@@ -79,15 +85,31 @@ async function verify(){
      await page.keyboard.press('Escape');
      await page.locator('dialog').waitFor({state:'detached'});
      assert.equal(await page.evaluate(()=>document.activeElement.id),'map');
-     console.log(`${file}: CommonJS and browser/CSS examples passed`);
+     console.log(`${file}: ${cdn?'CDN example local rehearsal':'direct browser/CSS example'} passed`);
     }finally{await page.close();}
+    }
    }
   }finally{try{if(browser)await browser.close();}finally{await host.close();}}
   console.log(JSON.stringify({name:manifest.name,version:manifest.version,files:packed.files.map(file=>file.path),integrity:packed.integrity,status:'pass'}));
+  if(outputDirectory){
+   const output=path.resolve(outputDirectory);
+   // Refuse existing destinations; never overwrite a previous release candidate.
+   await mkdir(output);
+   await cp(path.join(directory,packed.filename),path.join(output,packed.filename),{errorOnExist:true,force:false});
+   const commit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
+   const dirty=execFileSync('git',['status','--porcelain'],{cwd:root,encoding:'utf8'}).trim()!=='';
+   await writeFile(path.join(output,'pack.json'),JSON.stringify(packed,null,2)+'\n',{flag:'wx'});
+   await writeFile(path.join(output,'release.json'),JSON.stringify({commit,dirty,name:manifest.name,version:manifest.version,integrity:packed.integrity,status:'verified-local-only'},null,2)+'\n',{flag:'wx'});
+   console.log(`Verified candidate saved: ${output}`);
+  }
  }finally{
   // Only the directory returned by mkdtemp is removed.
   await rm(directory,{recursive:true,force:true});
  }
 }
-if(require.main===module)verify().catch(error=>{console.error(error.message);if(error.stdout)console.error(error.stdout);if(error.stderr)console.error(error.stderr);process.exitCode=1;});
+if(require.main===module){
+ const args=process.argv.slice(2);
+ if(args.length&&!(args.length===2&&args[0]==='--output'&&args[1]))throw new Error('Usage: npm run test:package -- [--output NEW_DIRECTORY]');
+ verify({outputDirectory:args[1]}).catch(error=>{console.error(error.message);if(error.stdout)console.error(error.stdout);if(error.stderr)console.error(error.stderr);process.exitCode=1;});
+}
 module.exports={validate,verify};

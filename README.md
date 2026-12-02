@@ -20,7 +20,23 @@ document.querySelector('#map').onclick = () => chooser.open({lat:35.1709,lng:136
 
 ### npm / CDN
 
-初回公開準備中。公開名・版・権限とCDN固定版URLは未確認で、レジストリ/CDNからの導入は未検証。公開後に固定版の導入例を掲載する。ローカルtarballは `npm install /path/to/package.tgz` で導入可能。
+1.0.0の初回公開準備中。以下は公開後に使う固定版の例で、レジストリ/CDNからの実取得はまだ未検証。npm認証・名前/公開権限の確認後に公開する。ローカルtarballは `npm install /path/to/package.tgz` で導入可能。
+
+```sh
+npm install map-link-chooser@1.0.0
+```
+
+CDNのJS/CSSも同じ版へ固定する（公開待ち）。
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/map-link-chooser@1.0.0/map-link-chooser.css">
+<script src="https://cdn.jsdelivr.net/npm/map-link-chooser@1.0.0/map-link-chooser.js"></script>
+<button id="map">地図アプリで開く</button>
+<script>
+const chooser = new MapLinkChooser();
+document.querySelector('#map').onclick = () => chooser.open({lat:35.1709,lng:136.8815,name:'名古屋駅'});
+</script>
+```
 
 現行名のtarballを導入した利用側ではCommonJSを使える。
 
