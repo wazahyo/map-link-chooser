@@ -20,13 +20,13 @@ document.querySelector('#map').onclick = () => chooser.open({lat:35.1709,lng:136
 
 ### npm / CDN
 
-The initial 1.0.0 release is being prepared. The following fixed-version examples are for use after publication; registry/CDN retrieval is still unverified. Publishing requires npm authentication and confirmation of the name/publishing rights. Install a local tarball using `npm install /path/to/package.tgz`.
+1.0.0 is published on [npm](https://www.npmjs.com/package/map-link-chooser/v/1.0.0) and [GitHub Releases](https://github.com/wazahyo/map-link-chooser/releases/tag/v1.0.0). Fixed-version npm retrieval and actual CDN content/browser checks passed. Local tarballs can also be installed using `npm install /path/to/package.tgz`.
 
 ```sh
 npm install map-link-chooser@1.0.0
 ```
 
-Pin the CDN JS/CSS to the same version (publication pending):
+Pin the CDN JS/CSS to the same version:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/map-link-chooser@1.0.0/map-link-chooser.css">
